@@ -34,6 +34,8 @@ export interface RelativeInput {
 export interface ReportInput {
   name: string;
   code?: string;
+  /** SĐT dùng làm mật khẩu mở kết quả — chỉ lưu trên máy người dùng, không gửi đi. */
+  phone?: string;
   birthDate: string;
   birthTime: string;
   gender: string;

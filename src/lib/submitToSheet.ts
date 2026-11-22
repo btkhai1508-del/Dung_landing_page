@@ -58,3 +58,36 @@ export async function checkPhoneExists(phone: string): Promise<boolean | null> {
     return null;
   }
 }
+
+/**
+ * Gửi khảo sát /bando về tab "Quà Tặng Tầng 1" và lấy MÃ do Apps Script cấp (cột "Mã", dạng DDMMXXX).
+ * Trả về mã, hoặc null nếu mất mạng / quá thời gian / gửi trùng (khi đó trang tự tạo mã trên máy).
+ */
+export async function submitBandoToSheet(name: string, fields: Record<string, string>, timeoutMs = 15000): Promise<string | null> {
+  const body = new URLSearchParams();
+  body.append('sheet', SHEET_TABS.bando);
+  body.append('form', 'bando');
+  body.append('name', name);
+  body.append('phone', '');
+  body.append('email', '');
+  body.append('fields', JSON.stringify(fields));
+
+  const ctrl = new AbortController();
+  const timer = window.setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    // Yêu cầu dạng "đơn giản" (form-urlencoded) → Apps Script trả JSON kèm CORS, đọc được mã.
+    const res = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString(),
+      signal: ctrl.signal,
+    });
+    const data = await res.json();
+    const code = String(data?.code || '').replace(/\D/g, '');
+    return code.length >= 6 ? code : null;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}

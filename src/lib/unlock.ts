@@ -1,8 +1,10 @@
 // Mã báo cáo & mở xem kết quả, chạy hoàn toàn trên trình duyệt (không có máy chủ).
 //
-// - Làm khảo sát xong → nhận MÃ BÁO CÁO 7 số (giống mẫu 1011001 trước đây): ngày + tháng + 3 số ngẫu nhiên.
-// - Link /ketqua được gửi trong nhóm Zalo. Mở link, nhập đúng mã → trình duyệt so với kết quả đã lưu
-//   trên máy và mở báo cáo đầy đủ. Từ đó xem lại thoải mái, không cần nhập lại.
+// - Mã báo cáo (DDMMXXX) do Google Sheet cấp, chỉ dùng trong sheet, không hiện cho khách.
+//   Mất mạng → trình duyệt tự tạo mã cùng dạng.
+// - Khách điền SĐT ở cuối khảo sát làm "mật khẩu"; SĐT chỉ lưu trên máy, không gửi đi.
+// - Link /ketqua được gửi trong nhóm Zalo. Mở link, nhập đúng SĐT → mở báo cáo đầy đủ.
+//   Từ đó xem lại thoải mái, không cần nhập lại.
 
 const UNLOCK_KEY = 'dgh_ketqua_open_v1';
 
@@ -34,4 +36,15 @@ export function markOpened(code: string): void {
   } catch {
     /* trình duyệt chặn bộ nhớ: vẫn mở trong lần xem này */
   }
+}
+
+/** Chuẩn hoá SĐT Việt Nam: bỏ ký tự thừa, +84/84 → 0. */
+export function normalizePhone(raw: string): string {
+  let d = (raw || '').replace(/\D/g, '');
+  if (d.startsWith('84') && d.length === 11) d = '0' + d.slice(2);
+  return d;
+}
+
+export function isValidPhone(raw: string): boolean {
+  return /^0\d{9}$/.test(normalizePhone(raw));
 }

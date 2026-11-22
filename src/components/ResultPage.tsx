@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { buildReport, Report } from '../lib/report';
 import { loadResult } from '../lib/savedResult';
 import { ZaloPopups, ZaloOpenButton } from './ZaloPopup';
-import { isOpened, markOpened, normalizeCode } from '../lib/unlock';
+import { isOpened, markOpened, normalizePhone, isValidPhone } from '../lib/unlock';
 import { AiDisclaimer } from './AiDisclaimer';
 
-// Trang /ketqua (link được gửi trong nhóm Zalo): nhập mã báo cáo → so với kết quả khảo sát /bando
+// Trang /ketqua (link được gửi trong nhóm Zalo): nhập SĐT đã điền → so với kết quả khảo sát /bando
 // đã lưu NGAY TRÊN MÁY người dùng → mở báo cáo đầy đủ. Không tra cứu, không gửi dữ liệu đi đâu.
 
 const goToBando = () => {
@@ -163,7 +163,8 @@ export const ResultPage: React.FC = () => {
   const [input] = useState(loadResult);
   const report = useMemo(() => (input ? buildReport(input) : null), [input]);
   const code = input?.code || '';
-  const [opened, setOpened] = useState(() => isOpened(code));
+  // Kết quả cũ (trước khi có ô SĐT) không có SĐT → mở luôn
+  const [opened, setOpened] = useState(() => !!input && (!input.phone || isOpened(code)));
   const [typed, setTyped] = useState('');
   const [error, setError] = useState('');
 
@@ -185,10 +186,9 @@ export const ResultPage: React.FC = () => {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const c = normalizeCode(typed);
-    if (c.length !== 7) return setError('Mã báo cáo gồm 7 chữ số, ví dụ 1611482.');
-    if (!report) return setError('Không tìm thấy kết quả trên trình duyệt này. Hãy mở link bằng chính trình duyệt bạn đã dùng để làm khảo sát.');
-    if (c !== code) return setError('Mã chưa đúng. Vui lòng kiểm tra lại mã báo cáo bạn nhận được sau khi làm khảo sát.');
+    if (!isValidPhone(typed)) return setError('Vui lòng nhập số điện thoại 10 số, ví dụ 0912345678.');
+    if (!report || !input) return setError('Không tìm thấy kết quả trên trình duyệt này. Hãy mở link bằng chính trình duyệt bạn đã dùng để làm khảo sát.');
+    if (normalizePhone(typed) !== input.phone) return setError('Số điện thoại chưa đúng. Hãy nhập đúng số bạn đã điền khi làm khảo sát.');
     markOpened(code);
     setOpened(true);
   };
@@ -201,19 +201,20 @@ export const ResultPage: React.FC = () => {
           <p className={eyebrow}>Dũng Gieo Hạt</p>
           <h1 className={`text-4xl sm:text-5xl text-white leading-[1.15] ${heading}`}>Xem kết quả của bạn</h1>
           <p className="text-base text-white/70 leading-relaxed">
-            Nhập mã báo cáo 7 số bạn nhận được sau khi làm khảo sát Bản Đồ Hạnh Phúc.
+            Nhập số điện thoại bạn đã điền khi làm khảo sát Bản Đồ Hạnh Phúc.
           </p>
         </header>
         <form onSubmit={submit} className="space-y-3">
           <input
             value={typed}
             onChange={(e) => { setTyped(e.target.value); setError(''); }}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={7}
-            placeholder="Mã báo cáo"
-            aria-label="Mã báo cáo"
-            className="w-full rounded-full bg-black/40 px-5 py-4 text-center font-mono text-2xl tracking-[0.3em] text-white placeholder:text-white/35 placeholder:tracking-normal placeholder:font-be-vietnam placeholder:text-base outline-none focus:ring-2 focus:ring-[#FA5B13]"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={15}
+            placeholder="Số điện thoại"
+            aria-label="Số điện thoại"
+            className="w-full rounded-full bg-black/40 px-5 py-4 text-center text-xl tracking-widest text-white placeholder:text-white/35 placeholder:tracking-normal placeholder:text-base outline-none focus:ring-2 focus:ring-[#FA5B13]"
           />
           {error && <p role="alert" className="text-sm text-red-300 leading-relaxed">{error}</p>}
           <button type="submit" className="w-full py-4 rounded-full bg-[#FA5B13] hover:bg-[#e24f0d] text-white text-base font-bold tracking-wide transition cursor-pointer">
@@ -401,7 +402,7 @@ const ReportView: React.FC<{ report: Report }> = ({ report: r }) => {
 
         {/* TỔNG QUAN */}
         <section id="tong-quan" className="scroll-mt-24 space-y-6">
-          <p className={eyebrow}>Báo cáo cá nhân{r.code ? ` · Mã ${r.code}` : ''}</p>
+          <p className={eyebrow}>Báo cáo cá nhân</p>
           <h1 className={`text-4xl sm:text-6xl text-white leading-[1.1] ${heading}`}>{r.name || 'Bản đồ của bạn'}</h1>
           <p className={`text-2xl sm:text-3xl text-[#FFA877] ${heading}`}>{r.headline}</p>
           <div className="flex flex-wrap gap-2.5 pt-1">

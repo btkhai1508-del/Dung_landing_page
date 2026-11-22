@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { saveResult, hasSavedResult, loadResult } from '../lib/savedResult';
+import { saveResult, hasSavedResult } from '../lib/savedResult';
 import { isPrivateMode } from '../lib/privateMode';
 import { ZALO_GROUP_LINK } from './ZaloPopup';
-import { newReportCode } from '../lib/unlock';
+import { newReportCode, isValidPhone, normalizePhone } from '../lib/unlock';
 import { trackEvent } from '../lib/analytics';
+import { submitBandoToSheet, SHEET_TABS } from '../lib/submitToSheet';
 import type { ReportInput } from '../lib/report';
 import { BirthDateInput, isoToVN } from './BirthDateInput';
 import { TimeInput24, isValidTime24 } from './TimeInput24';
@@ -224,22 +225,14 @@ const PrivateBlocked: React.FC = () => (
 
 // Làm xong (hoặc đã làm trước đó): hiện mã báo cáo + mời vào nhóm Zalo, nơi có link xem kết quả.
 const SurveyDone: React.FC = () => {
-  const code = loadResult()?.code || '';
   return (
     <NoticeShell title="Bạn đã hoàn thành khảo sát">
       <p className="text-base text-white/70 leading-relaxed">
         Mỗi người chỉ làm khảo sát một lần. Kết quả của bạn đã được lưu trên trình duyệt này.
       </p>
-      {code && (
-        <div className="rounded-2xl bg-white/[0.06] p-6 space-y-2">
-          <p className="text-sm text-white/60">Mã báo cáo của bạn</p>
-          <p className="font-mono text-4xl sm:text-5xl font-bold tracking-[0.2em] text-white">{code}</p>
-          <p className="text-xs text-white/50">Hãy chụp màn hình hoặc ghi lại mã này.</p>
-        </div>
-      )}
       <ol className="space-y-3 text-left text-[15px] text-white/80 leading-relaxed">
         <li><span className="font-bold text-[#FA5B13] mr-2">1</span>Vào nhóm Zalo Gieo Hạt để nhận link xem kết quả.</li>
-        <li><span className="font-bold text-[#FA5B13] mr-2">2</span>Mở link bằng <strong>chính trình duyệt này</strong> và nhập mã báo cáo để xem bản đồ đầy đủ.</li>
+        <li><span className="font-bold text-[#FA5B13] mr-2">2</span>Mở link bằng <strong>chính trình duyệt này</strong> và nhập số điện thoại bạn đã điền để xem bản đồ đầy đủ.</li>
       </ol>
       <a
         href={ZALO_GROUP_LINK}
@@ -265,6 +258,11 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const [isPrivacyStep, setIsPrivacyStep] = useState<boolean>(false);
   const [privacyConsent, setPrivacyConsent] = useState<boolean>(false);
   const [privacyError, setPrivacyError] = useState<string>('');
+  // Trang giới thiệu có nút "Bắt đầu" trước khi sang trang thông tin cá nhân
+  const [started, setStarted] = useState(false);
+  // SĐT chỉ dùng làm "mật khẩu" mở kết quả trên máy này, KHÔNG gửi lên Google Sheet
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -272,7 +270,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
   // Có ô bắt buộc chưa điền / sai → tự cuộn tới đúng chỗ đó (và đặt con trỏ vào ô nhập)
   useEffect(() => {
-    if (!Object.keys(errors).length && !privacyError) return;
+    if (!Object.keys(errors).length && !privacyError && !phoneError) return;
     const t = window.setTimeout(() => {
       const el = document.querySelector<HTMLElement>('[data-error], p.text-red-300');
       if (!el) return;
@@ -281,7 +279,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       field?.focus({ preventScroll: true });
     }, 120);
     return () => window.clearTimeout(t);
-  }, [errors, privacyError]);
+  }, [errors, privacyError, phoneError]);
 
   const headingClass = 'font-playfair-heading italic font-medium';
 
@@ -365,6 +363,11 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   };
 
   const handlePrev = () => {
+    if (currentStep === 1) {
+      setStarted(false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     if (currentStep === 4 && wheelIdx > 0) {
       setWheelIdx(wheelIdx - 1);
       return;
@@ -375,6 +378,10 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (!isValidPhone(phone)) {
+      setPhoneError('Vui lòng nhập số điện thoại 10 số, ví dụ 0912345678.');
+      return;
+    }
     if (!privacyConsent) {
       setPrivacyError('Vui lòng tích chọn đồng ý với Quyền riêng tư trước khi gửi.');
       // bấm lại khi lỗi đã hiện sẵn: vẫn cuộn xuống ô đồng ý
@@ -392,12 +399,11 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       }
     }
     setIsSubmitting(true);
-    // Không gửi dữ liệu đi đâu: dựng dữ liệu báo cáo, lưu ngay trên máy rồi chuyển sang /ketqua
+    // Dựng dữ liệu báo cáo, gửi bản tóm tắt về Google Sheet, lưu kết quả trên máy rồi hiện mã báo cáo
     const allObstacles = [...formData.obstacles];
     if (formData.obstacleOther.trim()) allObstacles.push(`Khác: ${formData.obstacleOther.trim()}`);
     const input: ReportInput = {
       name: formData.fullName.trim(),
-      code: newReportCode(),
       birthDate: isoToVN(formData.birthDate),
       birthTime: formData.birthTime,
       gender: formData.gender,
@@ -417,8 +423,46 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       obstacles: allObstacles,
       support: formData.supportMethods,
     };
+    // Gửi dữ liệu về Google Sheet; mã báo cáo = mã sheet cấp (cột "Mã"). Lỗi mạng → tự tạo mã trên máy.
+    let sheetCode: string | null = null;
+    try {
+      const { buildReport } = await import('../lib/report'); // tải riêng, không làm nặng trang chủ
+      const report = buildReport(input);
+      const sc = formData.wheelScores;
+      const vals = Object.values(sc);
+      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+      const cungPhi = report?.badges.find((b) => b.label === 'Cung phi')?.value || '';
+      const relativesText = input.relatives.length
+        ? input.relatives.map((r, i) => `Người ${i + 1}: ${r.name || 'Chưa rõ'} (${r.relationship || 'Người thân'}, ${r.birthDate || 'Chưa rõ NS'}, ${r.gender || 'Chưa rõ GT'})`).join('; ')
+        : 'Không có';
+      sheetCode = await submitBandoToSheet(input.name, {
+        'Họ Và Tên': input.name,
+        'Ngày sinh': input.birthDate,
+        'Giờ sinh': input.birthTime || 'Không rõ',
+        'Giới tính': input.gender,
+        'Số chủ đạo': report ? String(report.numerology.lifePath.value) : '',
+        'Năm Can Chi': report?.tuvi.canChi || '',
+        'Bản Mệnh': report ? `${report.tuvi.napAm.name} (${report.tuvi.napAm.hanh})` : '',
+        'Cung Mệnh': cungPhi,
+        'Thời gian cho gia đình': formData.familyTime,
+        'Có người thân đi kèm': input.relatives.length ? 'Có' : 'Không',
+        'Thông tin người thân': relativesText,
+        ...Object.fromEntries(LIFE_AREAS.map((w) => [w.label, `${sc[w.key as keyof typeof sc]}/10`])),
+        'Điểm trung bình bánh xe': `${avg}/10`,
+        'Lĩnh vực ưu tiên': formData.priorityArea,
+        'Mong muốn thay đổi': input.desire || '',
+        'Rào cản lớn nhất': allObstacles.join(', '),
+        'Hình thức hỗ trợ': formData.supportMethods.join(', '),
+        'Kênh nhận bản đồ': 'Nhóm Zalo Gieo Hạt',
+        'Đồng ý điều khoản': privacyConsent ? 'Đồng ý' : 'Chưa',
+      });
+    } catch (err) {
+      console.log('Submission note:', err);
+    }
+    input.code = sheetCode || newReportCode();
+    input.phone = normalizePhone(phone);
     saveResult(input);
-    trackEvent('generate_lead', { form_name: 'bando' });
+    trackEvent('generate_lead', { form_name: 'bando', sheet_name: SHEET_TABS.bando });
     setIsSubmitting(false);
     window.scrollTo({ top: 0 });
     onDone();
@@ -569,7 +613,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
           /* LINEAR MULTI-STEP QUESTIONS - CHỮ LỚN RÕ RÀNG */
           <div className="space-y-10">
             {/* TRANG 1: GIỚI THIỆU */}
-            {currentStep === 1 && !isPrivacyStep && (
+            {currentStep === 1 && !isPrivacyStep && !started && (
               <div key="step-1" className="space-y-8 animate-fade">
                 <div className="space-y-3.5">
                   <div className="flex items-baseline gap-2.5">
@@ -605,6 +649,21 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                 <p className="text-base text-white/95 italic font-medium">
                   * Không có câu trả lời đúng hay sai, bạn chỉ cần trả lời theo đúng cảm nhận chân thực nhất của mình.
                 </p>
+
+                <div className={ACTION_BAR}>
+                  <span />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStarted(true);
+                      window.scrollTo({ top: 0 });
+                    }}
+                    className={BTN_PRIMARY}
+                  >
+                    <span>Bắt đầu</span>
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
             )}
 
@@ -645,7 +704,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                       <span>Những thông tin nào được thu thập?</span>
                     </h3>
                     <p className="text-sm sm:text-base text-white/80 pl-5">
-                      Họ tên, ngày sinh, giờ sinh, giới tính và câu trả lời khảo sát về cuộc sống, gia đình. Khảo sát không hỏi số điện thoại, email hay nghề nghiệp.
+                      Họ tên, ngày sinh, giờ sinh, giới tính và câu trả lời khảo sát về cuộc sống, gia đình. Số điện thoại chỉ dùng làm mật khẩu mở kết quả trên máy bạn, không gửi đi.
                     </p>
                     <p className="text-sm sm:text-base text-white/80 pl-5">
                       Họ tên là thông tin không bắt buộc. Các thông tin khác chỉ nên được yêu cầu khi thực sự cần thiết cho nội dung bạn lựa chọn.
@@ -658,7 +717,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                       <span>Thông tin được sử dụng vào mục đích gì?</span>
                     </h3>
                     <p className="text-sm sm:text-base text-white/80 pl-5">
-                      Thông tin chỉ dùng để lập Bản Đồ Hạnh Phúc, Tử vi và Thần số học cho bạn. Toàn bộ được xử lý và lưu ngay trên trình duyệt của bạn, không gửi về máy chủ hay cho bất kỳ ai. Bạn chỉ chia sẻ khi tự gửi link kết quả cho người khác.
+                      Thông tin chỉ dùng để lập Bản Đồ Hạnh Phúc, Tử vi và Thần số học cho bạn. Câu trả lời được gửi về đội ngũ Dũng Gieo Hạt để chuyên gia đồng hành và hỗ trợ bạn, không chia sẻ cho bên thứ ba. Kết quả chi tiết được lưu trên trình duyệt của bạn.
                     </p>
                   </div>
 
@@ -671,6 +730,28 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                       Bạn có quyền cân nhắc trước khi cung cấp thông tin và bỏ qua những nội dung không bắt buộc. Muốn xóa kết quả khỏi máy, bạn chỉ cần xóa dữ liệu duyệt web của trang này.
                     </p>
                   </div>
+                </div>
+
+                {/* SĐT: mật khẩu xem kết quả, chỉ lưu trên máy */}
+                <div className="space-y-2 pt-1">
+                  <label htmlFor="phone" className="block text-base sm:text-lg font-semibold text-white">Số điện thoại</label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setPhoneError('');
+                    }}
+                    placeholder="0912345678"
+                    className="w-full py-3 sm:py-3.5 px-4 rounded-xl border border-white/25 focus:border-[#FA5B13] outline-none text-base sm:text-lg text-white transition-all bg-black/35 placeholder:text-white/60"
+                  />
+                  <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
+                    Dùng làm mật khẩu để mở lại kết quả lưu trên máy bạn. Số này không được gửi hay lưu ở nơi nào khác.
+                  </p>
+                  {phoneError && <p data-error className="text-sm text-red-300 font-semibold">{phoneError}</p>}
                 </div>
 
                 {/* Checkbox Xin Sự Đồng Ý */}
@@ -686,7 +767,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                       className="mt-1.5 accent-[#FA5B13] w-5 h-5 shrink-0"
                     />
                     <span className="[text-wrap:balance]">
-                      Tôi đã đọc, hiểu rõ và đồng ý để trang xử lý thông tin của tôi ngay trên trình duyệt theo Chính sách Quyền riêng tư nêu trên.
+                      Tôi đã đọc, hiểu rõ và đồng ý để Dũng Gieo Hạt lưu và xử lý thông tin của tôi theo Chính sách Quyền riêng tư nêu trên.
                     </span>
                   </label>
                   {privacyError && <p data-error className="text-sm text-red-300 font-semibold pl-8">{privacyError}</p>}
@@ -722,8 +803,8 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
             )}
 
             {/* TRANG 2: VỀ BẠN */}
-            {currentStep === 1 && !isPrivacyStep && (
-              <div key="step-2" className="space-y-8 animate-fade border-t border-white/15 pt-8">
+            {currentStep === 1 && !isPrivacyStep && started && (
+              <div key="step-2" className="space-y-8 animate-fade">
                 <div className="space-y-2.5">
                   <h2 className={`text-2xl sm:text-4xl text-white ${headingClass} [text-wrap:balance]`}>
                     Thông tin cá nhân
@@ -1295,9 +1376,9 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
             )}
 
             {/* LINEAR PAGINATION BUTTONS */}
-            {currentStep < 7 && (
+            {currentStep < 7 && !(currentStep === 1 && !started) && (
               <div className={ACTION_BAR}>
-                {currentStep === 1 || (editingFromReview && !(currentStep === 4 && wheelIdx > 0)) ? (
+                {(editingFromReview && !(currentStep === 4 && wheelIdx > 0)) ? (
                   <span />
                 ) : (
                   <button type="button" onClick={handlePrev} className={BTN_BACK}>
