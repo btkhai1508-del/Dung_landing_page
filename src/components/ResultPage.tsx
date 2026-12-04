@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { buildReport, Report } from '../lib/report';
 import { loadResult } from '../lib/savedResult';
-import { ZaloPopups, ZaloOpenButton } from './ZaloPopup';
 import { isOpened, markOpened, normalizePhone, isValidPhone } from '../lib/unlock';
 import { AiDisclaimer } from './AiDisclaimer';
 
-// Trang /ketqua (link được gửi trong nhóm Zalo): nhập SĐT đã điền → so với kết quả khảo sát /bando
+// Trang /ketqua: vừa làm khảo sát xong thì mở thẳng báo cáo; nếu chưa mở trên trình duyệt này thì nhập SĐT đã điền → so với kết quả khảo sát /bando
 // đã lưu NGAY TRÊN MÁY người dùng → mở báo cáo đầy đủ. Không tra cứu, không gửi dữ liệu đi đâu.
 
 const goToBando = () => {
@@ -1014,9 +1013,6 @@ const ReportView: React.FC<{ report: Report }> = ({ report: r }) => {
           <p className="text-[15px] text-white/75 leading-relaxed">{r.plan.yearNote}</p>
         </Section>
 
-        {/* Bước cuối: cửa sổ vào nhóm Zalo Gieo Hạt (tự mở khi đọc đến cuối trang) */}
-        <div className="text-center"><ZaloOpenButton /></div>
-        <ZaloPopups />
 
         <footer className="pt-6 pb-10 space-y-3 text-center">
           <p className={`text-xl text-white/90 ${heading}`}>“Tương lai không được dự đoán, tương lai được tạo ra bởi những gì bạn làm hôm nay.”</p>

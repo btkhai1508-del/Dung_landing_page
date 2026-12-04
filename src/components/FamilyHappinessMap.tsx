@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { saveResult, hasSavedResult } from '../lib/savedResult';
 import { isPrivateMode } from '../lib/privateMode';
-import { ZALO_GROUP_LINK } from './ZaloPopup';
-import { newReportCode, isValidPhone, normalizePhone } from '../lib/unlock';
+import { newReportCode, isValidPhone, normalizePhone, markOpened } from '../lib/unlock';
 import { trackEvent } from '../lib/analytics';
 import { submitBandoToSheet, SHEET_TABS } from '../lib/submitToSheet';
 import type { ReportInput } from '../lib/report';
@@ -199,7 +198,7 @@ export const FamilyHappinessMap: React.FC = () => {
   if (status === 'checking') return <div className="min-h-screen w-full bg-[#0d0f14]" />;
   if (status === 'private') return <PrivateBlocked />;
   if (status === 'done') return <SurveyDone />;
-  return <SurveyForm onDone={() => setStatus('done')} />;
+  return <SurveyForm />;
 };
 
 const NoticeShell: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -223,30 +222,31 @@ const PrivateBlocked: React.FC = () => (
   </NoticeShell>
 );
 
-// Làm xong (hoặc đã làm trước đó): hiện mã báo cáo + mời vào nhóm Zalo, nơi có link xem kết quả.
-const SurveyDone: React.FC = () => {
-  return (
-    <NoticeShell title="Bạn đã hoàn thành khảo sát">
-      <p className="text-base text-white/70 leading-relaxed">
-        Mỗi người chỉ làm khảo sát một lần. Kết quả của bạn đã được lưu trên trình duyệt này.
-      </p>
-      <ol className="space-y-3 text-left text-[15px] text-white/80 leading-relaxed">
-        <li><span className="font-bold text-[#FA5B13] mr-2">1</span>Vào nhóm Zalo Gieo Hạt để nhận link xem kết quả.</li>
-        <li><span className="font-bold text-[#FA5B13] mr-2">2</span>Mở link bằng <strong>chính trình duyệt này</strong> và nhập số điện thoại bạn đã điền để xem bản đồ đầy đủ.</li>
-      </ol>
-      <a
-        href={ZALO_GROUP_LINK}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block w-full py-4 rounded-full bg-[#0068FF] hover:bg-[#0058d6] text-white text-base font-bold tracking-wide transition"
-      >
-        Vào nhóm Zalo để nhận link kết quả
-      </a>
-    </NoticeShell>
-  );
+// Đã làm khảo sát trên trình duyệt này: chỉ cho xem lại kết quả.
+const goToKetqua = () => {
+  window.history.pushState({}, '', '/ketqua');
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  window.scrollTo({ top: 0 });
 };
 
-const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+const SurveyDone: React.FC = () => (
+  <NoticeShell title="Bạn đã hoàn thành khảo sát">
+    <p className="text-base text-white/70 leading-relaxed">
+      Mỗi người chỉ làm khảo sát một lần. Kết quả của bạn đã được lưu trên trình duyệt này.
+    </p>
+    <button
+      onClick={goToKetqua}
+      className="w-full py-4 rounded-full bg-[#FA5B13] hover:bg-[#e24f0d] text-white text-base font-bold tracking-wide transition cursor-pointer"
+    >
+      Xem kết quả của bạn
+    </button>
+  </NoticeShell>
+);
+
+// "Tý – Chuột" → "Chuột"
+const CHI_ANIMAL = (s: string) => s.split('–').pop()!.trim();
+
+const SurveyForm: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [formData, setFormData] = useState<FormData>(INITIAL_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -260,7 +260,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
   const [privacyError, setPrivacyError] = useState<string>('');
   // Trang giới thiệu có nút "Bắt đầu" trước khi sang trang thông tin cá nhân
   const [started, setStarted] = useState(false);
-  // SĐT chỉ dùng làm "mật khẩu" mở kết quả trên máy này, KHÔNG gửi lên Google Sheet
+  // SĐT: gửi vào cột "Số Zalo" của Google Sheet, đồng thời là mật khẩu mở kết quả trên máy này
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
@@ -453,8 +453,19 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
         'Mong muốn thay đổi': input.desire || '',
         'Rào cản lớn nhất': allObstacles.join(', '),
         'Hình thức hỗ trợ': formData.supportMethods.join(', '),
-        'Kênh nhận bản đồ': 'Nhóm Zalo Gieo Hạt',
         'Đồng ý điều khoản': privacyConsent ? 'Đồng ý' : 'Chưa',
+        // 10 cột theo dõi khách tiềm năng (chưa có số Zalo thì chưa tính là khách tiềm năng).
+        // Apps Script tự tạo cột nếu sheet chưa có; các cột để trống do đội ngũ điền tay.
+        'Tên Facebook': '',
+        'Số Zalo': normalizePhone(phone),
+        'Con giáp': report ? `${report.tuvi.canChi} (${CHI_ANIMAL(report.tuvi.chiText.animal)})` : '',
+        'Công việc hiện tại': '',
+        'Nhu cầu (Sức khỏe/Thu nhập/Cả hai/Tử vi)': '',
+        'Thời gian/tuần': '',
+        'Buổi Zoom đăng ký': '',
+        'Trạng thái (Đến/Vắng)': '',
+        'Đã gọi 1-1': '',
+        'Bước tiếp theo & Ngày hẹn': '',
       });
     } catch (err) {
       console.log('Submission note:', err);
@@ -462,10 +473,10 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     input.code = sheetCode || newReportCode();
     input.phone = normalizePhone(phone);
     saveResult(input);
+    markOpened(input.code); // vừa làm xong → mở thẳng báo cáo, không cần nhập lại SĐT
     trackEvent('generate_lead', { form_name: 'bando', sheet_name: SHEET_TABS.bando });
     setIsSubmitting(false);
-    window.scrollTo({ top: 0 });
-    onDone();
+    goToKetqua();
   };
 
   const addRelative = () => {
@@ -704,7 +715,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                       <span>Những thông tin nào được thu thập?</span>
                     </h3>
                     <p className="text-sm sm:text-base text-white/80 pl-5">
-                      Họ tên, ngày sinh, giờ sinh, giới tính và câu trả lời khảo sát về cuộc sống, gia đình. Số điện thoại chỉ dùng làm mật khẩu mở kết quả trên máy bạn, không gửi đi.
+                      Họ tên, ngày sinh, giờ sinh, giới tính và câu trả lời khảo sát về cuộc sống, gia đình. Số điện thoại dùng để mở lại kết quả trên máy bạn và để chuyên gia liên hệ hỗ trợ qua Zalo.
                     </p>
                     <p className="text-sm sm:text-base text-white/80 pl-5">
                       Họ tên là thông tin không bắt buộc. Các thông tin khác chỉ nên được yêu cầu khi thực sự cần thiết cho nội dung bạn lựa chọn.
@@ -749,7 +760,7 @@ const SurveyForm: React.FC<{ onDone: () => void }> = ({ onDone }) => {
                     className="w-full py-3 sm:py-3.5 px-4 rounded-xl border border-white/25 focus:border-[#FA5B13] outline-none text-base sm:text-lg text-white transition-all bg-black/35 placeholder:text-white/60"
                   />
                   <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                    Dùng làm mật khẩu để mở lại kết quả lưu trên máy bạn. Số này không được gửi hay lưu ở nơi nào khác.
+                    Nên dùng số có Zalo: chuyên gia sẽ liên hệ hỗ trợ bạn qua số này, và đây cũng là mật khẩu mở lại kết quả trên máy bạn.
                   </p>
                   {phoneError && <p data-error className="text-sm text-red-300 font-semibold">{phoneError}</p>}
                 </div>

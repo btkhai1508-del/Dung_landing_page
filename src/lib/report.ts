@@ -34,7 +34,7 @@ export interface RelativeInput {
 export interface ReportInput {
   name: string;
   code?: string;
-  /** SĐT dùng làm mật khẩu mở kết quả — chỉ lưu trên máy người dùng, không gửi đi. */
+  /** SĐT: mật khẩu mở kết quả trên máy (cũng được gửi vào cột "Số Zalo" của sheet). */
   phone?: string;
   birthDate: string;
   birthTime: string;

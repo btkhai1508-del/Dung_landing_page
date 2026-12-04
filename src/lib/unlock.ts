@@ -2,9 +2,8 @@
 //
 // - Mã báo cáo (DDMMXXX) do Google Sheet cấp, chỉ dùng trong sheet, không hiện cho khách.
 //   Mất mạng → trình duyệt tự tạo mã cùng dạng.
-// - Khách điền SĐT ở cuối khảo sát làm "mật khẩu"; SĐT chỉ lưu trên máy, không gửi đi.
-// - Link /ketqua được gửi trong nhóm Zalo. Mở link, nhập đúng SĐT → mở báo cáo đầy đủ.
-//   Từ đó xem lại thoải mái, không cần nhập lại.
+// - Khách điền SĐT ở cuối khảo sát: gửi vào cột "Số Zalo" của sheet và lưu trên máy làm "mật khẩu".
+// - Làm xong → mở thẳng /ketqua. Nếu trình duyệt chưa đánh dấu đã mở, nhập đúng SĐT để xem.
 
 const UNLOCK_KEY = 'dgh_ketqua_open_v1';
 
