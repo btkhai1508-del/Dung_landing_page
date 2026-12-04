@@ -437,6 +437,7 @@ const SurveyForm: React.FC = () => {
         : 'Không có';
       sheetCode = await submitBandoToSheet(input.name, {
         'Họ Và Tên': input.name,
+        'SĐT': normalizePhone(phone),
         'Ngày sinh': input.birthDate,
         'Giờ sinh': input.birthTime || 'Không rõ',
         'Giới tính': input.gender,
@@ -821,7 +822,7 @@ const SurveyForm: React.FC = () => {
                     Thông tin cá nhân
                   </h2>
                   <p className="text-base text-white pt-1 font-normal">
-                    Ngày tháng năm sinh giúp AI tính toán chính xác phần Tử vi và Thần số học riêng cho bạn.
+                    Ngày tháng năm sinh giúp hệ thống chuyên gia tính toán chính xác phần Tử vi và Thần số học riêng cho bạn.
                   </p>
                 </div>
 
