@@ -13,6 +13,7 @@
  *
  * SAU KHI DÁN CODE NÀY:
  *   a. Chạy hàm setupTriggers() MỘT LẦN trong trình soạn thảo (cấp quyền khi được hỏi).
+ *   a2. Chạy hàm setupTrackingColumns() MỘT LẦN: tạo 10 cột theo dõi khách hàng (Số Zalo, Con giáp...).
  *   b. Deploy → Manage deployments → Edit → New version → Deploy.
  *   b2. Project Settings → Script properties → thêm ADMIN_KEY = mật khẩu quản trị (dùng cho trang /admin).
  *   c. Điền RESULT_PAGE_URL bên dưới (địa chỉ trang kết quả, ví dụ https://tenmien.com/ketqua).
@@ -685,4 +686,68 @@ function sendResultEmail(job) {
     "Hãy lưu lại email này.\n— " + BRAND_NAME;
 
   GmailApp.sendEmail(job.to, subject, plain, { htmlBody: html, name: BRAND_NAME });
+}
+
+// ----------------------------------------------------------------------------
+// 10 CỘT THEO DÕI KHÁCH HÀNG TIỀM NĂNG (tab "Quà Tặng Tầng 1")
+// Quy tắc: chưa có Số Zalo thì chưa tính là 1 khách hàng tiềm năng.
+// Chạy hàm setupTrackingColumns() MỘT LẦN trong trình soạn thảo để tạo sẵn cột
+// và danh sách chọn. Không chạy thì web cũng tự tạo cột khi có khảo sát mới.
+// ----------------------------------------------------------------------------
+const TRACKING_COLUMNS = [
+  "Tên Facebook",
+  "Số Zalo",
+  "Con giáp",
+  "Công việc hiện tại",
+  "Nhu cầu (Sức khỏe/Thu nhập/Cả hai/Tử vi)",
+  "Thời gian/tuần",
+  "Buổi Zoom đăng ký",
+  "Trạng thái (Đến/Vắng)",
+  "Đã gọi 1-1",
+  "Bước tiếp theo & Ngày hẹn",
+];
+const TRACKING_CHOICES = {
+  "Nhu cầu (Sức khỏe/Thu nhập/Cả hai/Tử vi)": ["Sức khỏe", "Thu nhập", "Cả hai", "Tử vi"],
+  "Trạng thái (Đến/Vắng)": ["Đến", "Vắng"],
+  "Đã gọi 1-1": ["Đã gọi", "Chưa gọi"],
+};
+
+function setupTrackingColumns() {
+  const sheet = getBandoSheet();
+  if (!sheet) throw new Error("Không thấy tab " + BANDO_SHEET);
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  const norm = headers.map(normalizeName);
+  let next = headers.length;
+  while (next > 0 && isBlank(headers[next - 1])) next--;
+
+  TRACKING_COLUMNS.forEach((name) => {
+    let c = norm.indexOf(normalizeName(name));
+    if (c === -1) {
+      c = next++;
+      sheet.getRange(1, c + 1).setValue(name);
+      norm[c] = normalizeName(name);
+    }
+    const col = c + 1;
+    sheet.getRange(1, col).setBackground("#FFE7D9").setFontWeight("bold");
+    const choices = TRACKING_CHOICES[name];
+    if (choices) {
+      const rule = SpreadsheetApp.newDataValidation().requireValueInList(choices, true).setAllowInvalid(true).build();
+      sheet.getRange(2, col, Math.max(sheet.getMaxRows() - 1, 1), 1).setDataValidation(rule);
+    }
+  });
+
+  // Tô xám dòng chưa có Số Zalo (chưa phải khách hàng tiềm năng)
+  const zaloCol = norm.indexOf(normalizeName("Số Zalo")) + 1;
+  const letter = sheet.getRange(1, zaloCol).getA1Notation().replace(/\d+/g, "");
+  const all = sheet.getRange(2, 1, Math.max(sheet.getMaxRows() - 1, 1), sheet.getMaxColumns());
+  const formula = '=AND($A2<>"",LEN($' + letter + '2)=0)';
+  const rules = sheet.getConditionalFormatRules().filter((r) => {
+    const b = r.getBooleanCondition();
+    return !(b && String(b.getCriteriaValues()[0]) === formula);
+  });
+  rules.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied(formula)
+    .setFontColor("#9CA3AF").setRanges([all]).build());
+  sheet.setConditionalFormatRules(rules);
 }
