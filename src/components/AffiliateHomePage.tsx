@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Sprout } from 'lucide-react';
+import { ArrowLeft, Sprout } from 'lucide-react';
 import { goTo } from './AffiliateLandingPage';
-
-// Link nhóm Zalo kín dành cho học viên Thử thách 2 ngày Affiliate
-const ZALO_GROUP_LINK = 'https://zalo.me/g/jgxfxq6uu7xuuobade3o';
-const QR_URL = '/assets/affiliate/zalo-group-qr.png';
-const QR_FALLBACK_URL =
-  'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=' + encodeURIComponent(ZALO_GROUP_LINK);
 
 // Trang đích (cảm ơn) sau khi đăng ký Thử thách 2 ngày Affiliate – route /home
 export const AffiliateHomePage: React.FC = () => {
@@ -64,7 +58,7 @@ export const AffiliateHomePage: React.FC = () => {
               <strong className="font-black text-xl sm:text-2xl text-[#FA5B13] bg-orange-50 border border-orange-200 rounded-lg px-2.5 py-0.5 inline-block align-middle mx-1 shadow-xs">
                 125.970.000đ
               </strong>{' '}
-              chỉ được gửi trong <strong className="text-gray-900 font-bold">nhóm Zalo kín</strong> của thử thách.
+              sẽ được ban tổ chức gửi đến bạn trước buổi học.
             </p>
           </div>
 
@@ -78,37 +72,6 @@ export const AffiliateHomePage: React.FC = () => {
                 🔥 Chỉ có 7 chỗ ngồi – ban tổ chức duyệt trong 3 phút thôi nhé!
               </p>
             </div>
-          </div>
-
-          {/* MÃ QR NHÓM ZALO ĐẶT TRÊN NÚT THAM GIA */}
-          <div className="flex flex-col items-center gap-3 pt-2">
-            <p className="text-sm font-medium text-gray-700">Mở ứng dụng Zalo và quét mã QR để vào nhóm:</p>
-            <div className="p-3 bg-white border border-gray-200/90 rounded-2xl shadow-md inline-block">
-              <img
-                src={QR_URL}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = QR_FALLBACK_URL;
-                }}
-                alt="Mã QR nhóm Zalo kín Thử thách 2 ngày Affiliate"
-                className="w-48 h-48 sm:w-52 sm:h-52 img-crisp block object-contain"
-                loading="lazy"
-              />
-            </div>
-            <p className="text-xs text-gray-500">Hoặc bấm nút bên dưới nếu bạn đang mở bằng điện thoại:</p>
-          </div>
-
-          {/* NÚT THAM GIA NHÓM ZALO */}
-          <div className="space-y-2">
-            <a
-              href={ZALO_GROUP_LINK}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full px-6 py-4 bg-[#FA5B13] hover:bg-[#DD4900] text-white font-semibold text-base sm:text-lg rounded-xl inline-flex items-center justify-center gap-2 transition-colors shadow-lg shadow-[#FA5B13]/25 active:scale-98"
-            >
-              Tham gia nhóm Zalo ngay
-              <ArrowRight className="w-5 h-5" />
-            </a>
-            <p className="text-xs text-gray-500">Vào nhóm ngay để ban tổ chức kiểm duyệt và gửi quà cho bạn</p>
           </div>
         </div>
       </main>
