@@ -256,18 +256,14 @@ const SupportCta: React.FC<{ contact: Wheel['contact']; reason: string; subject:
   <div className="rounded-2xl bg-[#FA5B13]/20 p-5 sm:p-6 space-y-4">
     <p className="text-[15px] sm:text-base text-white/90 leading-relaxed">{reason}</p>
     <p className="text-base sm:text-lg text-white leading-relaxed">
-      <strong className="font-semibold">Liên hệ để có giải pháp nâng cao:</strong> Zalo{' '}
-      <a href={contact.zaloLink} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">{contact.phone}</a>
+      <strong className="font-semibold">Liên hệ để có giải pháp nâng cao:</strong> số điện thoại{' '}
+      <strong className="font-semibold whitespace-nowrap">{contact.phone}</strong>
       {' '}hoặc email{' '}
       <a href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}`} className="font-semibold underline underline-offset-4 whitespace-nowrap">{contact.email}</a>.
     </p>
     <div className="flex flex-wrap gap-3">
-      <a href={contact.zaloLink} target="_blank" rel="noopener noreferrer"
-        className="rounded-full bg-[#FA5B13] hover:bg-[#e24f0d] px-6 py-3 text-sm sm:text-base font-bold text-white transition">
-        Nhắn Zalo {contact.phone}
-      </a>
       <a href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}`}
-        className="rounded-full bg-white/12 hover:bg-white/20 px-6 py-3 text-sm sm:text-base font-semibold text-white transition">
+        className="rounded-full bg-[#FA5B13] hover:bg-[#e24f0d] px-6 py-3 text-sm sm:text-base font-bold text-white transition">
         Gửi email
       </a>
     </div>

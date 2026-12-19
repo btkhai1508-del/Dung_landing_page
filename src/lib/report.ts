@@ -19,7 +19,7 @@ import {
   BALANCE_TEXT, PRIORITY_PLAN, AreaKey,
 } from '../data/lifeWheel';
 import { analyzeWheel, Scores } from './wheelAnalysis';
-import { FOCUS_KEYS, FOCUS_INFO, SEVERITY_NOTE, SUPPORT_PHONE, SUPPORT_EMAIL, SUPPORT_ZALO_LINK } from '../data/focusAreas';
+import { FOCUS_KEYS, FOCUS_INFO, SEVERITY_NOTE, SUPPORT_PHONE, SUPPORT_EMAIL } from '../data/focusAreas';
 import { HOW_TO_READ, AREA_QUESTIONS, NEXT_STEPS } from '../data/wheelLinks';
 import { LP_FAMILY, FAMILY_YEAR_HELP, STAGES, HANH_ACTIVITY, FAMILY_SCORE_NOTE, ROLE_WHEEL, MAX_RELATIVES } from '../data/familyProfiles';
 import { detectRole, ROLE_LABEL, ROLE_TIP, CHI_REL, HANH_REL, OVERALL } from '../data/familyData';
@@ -146,7 +146,7 @@ export interface Report {
       contactReason: string;
       caution: string;
     }[];
-    contact: { phone: string; email: string; zaloLink: string };
+    contact: { phone: string; email: string };
     strongest: { label: string; score: number };
     weakest: { label: string; score: number };
     priority: { key: string; label: string; score: number; why: string; weeks: string[]; metric: string; lpStyle: string };
@@ -661,7 +661,7 @@ export function buildReport(input: ReportInput, now: Date = new Date()): Report 
       cycles: wa.cycles,
       nextSteps: NEXT_STEPS,
       focus,
-      contact: { phone: SUPPORT_PHONE, email: SUPPORT_EMAIL, zaloLink: SUPPORT_ZALO_LINK },
+      contact: { phone: SUPPORT_PHONE, email: SUPPORT_EMAIL },
       strongest: { label: strongest.label, score: strongest.score },
       weakest: { label: weakest.label, score: weakest.score },
       priority: {

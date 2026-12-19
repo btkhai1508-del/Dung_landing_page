@@ -6,7 +6,6 @@ import type { AreaKey } from './lifeWheel';
 
 export const SUPPORT_PHONE = '0903616569';
 export const SUPPORT_EMAIL = 'chaukhai9905@gmail.com';
-export const SUPPORT_ZALO_LINK = `https://zalo.me/${SUPPORT_PHONE}`;
 
 export const FOCUS_KEYS: AreaKey[] = ['health', 'finance', 'career'];
 
