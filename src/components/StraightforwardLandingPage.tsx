@@ -23,9 +23,8 @@ const BODY = 'text-base sm:text-lg text-white/90 leading-relaxed';
 const BOX = 'py-5 border-y border-white/15';
 
 const goToBando = () => {
-  window.history.pushState({}, '', '/bando');
-  window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // /bando là trang tĩnh (public/bando/index.html) nên phải tải trang thật, không chuyển route trong React.
+  window.location.assign('/bando');
 };
 
 const CtaButton: React.FC<{ label?: string; className?: string }> = ({ label = 'NHẬN QUÀ TẶNG 1', className = 'w-full sm:w-auto' }) => (

@@ -8,9 +8,8 @@ import { AiDisclaimer } from './AiDisclaimer';
 // đã lưu NGAY TRÊN MÁY người dùng → mở báo cáo đầy đủ. Không tra cứu, không gửi dữ liệu đi đâu.
 
 const goToBando = () => {
-  window.history.pushState({}, '', '/bando');
-  window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo({ top: 0 });
+  // /bando là trang tĩnh (public/bando/index.html) nên phải tải trang thật, không chuyển route trong React.
+  window.location.assign('/bando');
 };
 
 // ---------- Giao diện ----------

@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { StraightforwardLandingPage } from './components/StraightforwardLandingPage';
-import { FamilyHappinessMap } from './components/FamilyHappinessMap';
 import { AffiliateLandingPage } from './components/AffiliateLandingPage';
 import { AffiliateHomePage } from './components/AffiliateHomePage';
 // Trang kết quả chứa kho dữ liệu lớn → chỉ tải khi người dùng mở /ketqua
@@ -59,6 +58,15 @@ function getRouteFromLocation(): Route {
   return isAffiliate ? 'affiliate' : 'home';
 }
 
+// Bản Đồ Hạnh Phúc là trang tĩnh ở public/bando/. Các link cũ (?bando, #bando, /ban-do, /khao-sat)
+// được chuyển sang đó, giữ nguyên tham số (m1, m2, utm...).
+const BandoRedirect: React.FC = () => {
+  useEffect(() => {
+    window.location.replace('/bando/index.html' + window.location.search);
+  }, []);
+  return <div className="min-h-screen bg-[#082A43]" />;
+};
+
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<Route>(getRouteFromLocation);
 
@@ -84,7 +92,7 @@ export default function App() {
           <ResultPage />
         </Suspense>
       ) : currentRoute === 'bando' ? (
-        <FamilyHappinessMap />
+        <BandoRedirect />
       ) : currentRoute === 'affiliate' ? (
         <AffiliateLandingPage />
       ) : currentRoute === 'affiliate-home' ? (

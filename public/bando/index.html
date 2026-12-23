@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản Đồ Hạnh Phúc - Dũng Gieo Hạt</title>
+<meta name="claude:search" content="Trang quà tặng ba bước bằng tiếng Việt: nhập ngày sinh, chấm điểm tám mảng cuộc sống trên bánh xe, rồi xem bản đồ rút gọn gồm con giáp, số chủ đạo, hai mảng cần chăm trước và việc nhỏ trong 7 ngày. Giao diện tối với bầu trời hoàng hôn, chữ cam, kiểu thiệp tặng. Còn gọi là bản đồ hạnh phúc, bánh xe cuộc đời, khảo sát tử vi thần số học.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cam:#F47B20; --cam2:#FFA765; --nen:#082A43; --chu:#F5F1E8; --mo:#B4C3CF; --vien:rgba(255,255,255,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--chu);min-height:100vh;
+    background:
+      linear-gradient(180deg,rgba(8,42,67,.42) 0%,rgba(8,42,67,.66) 55%,rgba(6,34,58,.45) 100%),
+      url("/bando/nen.jpg") center bottom/cover no-repeat,#082A43;
+    background-attachment:fixed;line-height:1.55;
+  }
+  .nguoi{position:fixed;left:0;right:0;bottom:0;height:34vh;max-height:300px;pointer-events:none;opacity:.55;z-index:0}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 18px;background:rgba(6,34,58,.82);backdrop-filter:blur(8px);border-bottom:1px solid var(--vien)}
+  .thuonghieu{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid rgba(244,123,32,.5);background:rgba(244,123,32,.12);display:grid;place-items:center}
+  .ten{font-weight:800;font-size:21px;line-height:1.1}
+  .phu{font-size:13px;font-weight:600;color:var(--chu);opacity:.9}
+  .tiendo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;flex:none}
+  .thanh{width:92px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  .thanh i{display:block;height:100%;width:33%;background:var(--cam);border-radius:99px;transition:width .35s}
+  main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 20px 120px}
+  h1.to{font-weight:800;letter-spacing:.14em;font-size:clamp(34px,9vw,52px);line-height:1.05}
+  .kinh{font-family:"Be Vietnam Pro",sans-serif;color:var(--cam2);font-size:clamp(24px,6vw,32px);line-height:1.25;margin-top:6px}
+  hr{border:0;border-top:1px solid var(--vien);margin:26px 0}
+  .so{font-family:"Be Vietnam Pro",sans-serif;font-style:italic;color:var(--cam);font-size:44px;line-height:1}
+  .nhan{font-size:13px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;margin-left:10px}
+  h2{font-family:"Be Vietnam Pro",sans-serif;font-style:italic;font-weight:500;font-size:clamp(28px,7vw,38px);line-height:1.2;margin:10px 0 6px}
+  h2 em{color:var(--cam2);font-style:italic}
+  p.dan{font-size:18px;margin:10px 0}
+  .khung{background:rgba(6,34,58,.62);border:1px solid var(--vien);border-radius:18px;padding:20px;margin-top:18px}
+  label.truong{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+  label.truong small{font-weight:500;color:var(--mo)}
+  input[type=date],input[type=text]{
+    width:100%;font:inherit;font-size:17px;color:var(--chu);background:rgba(255,255,255,.08);
+    border:1px solid var(--vien);border-radius:12px;padding:13px 14px;color-scheme:dark;
+  }
+  select{width:100%;font:inherit;font-size:17px;color:var(--chu);background:#0E3A5C;border:1px solid var(--vien);border-radius:12px;padding:13px 14px}
+  input:focus,select:focus{outline:2px solid var(--cam);outline-offset:1px}
+  .ngay3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}
+  .ngay3 span{display:block;font-size:13px;color:var(--mo);margin-bottom:4px}
+  .ngay3 input,.ngay3 select{text-align:center;text-align-last:center;font-size:20px;font-weight:700;padding:12px 4px}
+  .cham{display:flex;gap:6px;margin-bottom:16px}
+  .cham i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.2)}
+  .cham i.xong{background:var(--cam)}
+  .cham i.nay{background:var(--cam2)}
+  .mot-ten{font-weight:800;font-size:28px;line-height:1.2;margin:2px 0 4px}
+  .mot-goi{color:var(--mo);font-size:16px;margin-bottom:14px}
+  .mot-so{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+  .mot-so small{color:var(--mo);font-size:14px}
+  .nut-so.lon{grid-template-columns:repeat(5,1fr);gap:8px}
+  .nut-so.lon button{min-height:54px;font-size:22px}
+  input.so-diem{width:92px;text-align:center;font-size:30px;font-weight:800;padding:8px;color:var(--cam2);background:rgba(255,255,255,.08);border:1px solid var(--vien);border-radius:12px;color-scheme:dark;font-family:inherit}
+  .nut-so{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+  .nut-so button{font:inherit;font-weight:700;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--vien);background:rgba(255,255,255,.07);color:var(--chu);cursor:pointer;padding:0}
+  .nut-so button.on{background:var(--cam);color:#082A43;border-color:var(--cam)}
+  .so-ten{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--vien);font-size:16px}
+  .so-ten b.n{flex:none;min-width:34px;height:34px;border-radius:50%;background:var(--cam);color:#082A43;display:grid;place-items:center;font-size:17px}
+  .nut{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:17px;
+    border:0;border-radius:99px;padding:15px 28px;cursor:pointer;color:#082A43;background:linear-gradient(90deg,var(--cam),var(--cam2));
+    text-decoration:none;min-height:50px}
+  .nut:disabled{opacity:.4;cursor:not-allowed}
+  .nut.vien{background:transparent;color:var(--chu);border:1px solid var(--cam2)}
+  .hang{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .luu-y{font-size:14px;color:var(--mo);margin-top:14px}
+  .loi{color:#ffb089;font-size:14px;margin-top:8px;min-height:18px}
+  /* bánh xe */
+  .mang{padding:14px 0;border-bottom:1px solid var(--vien)}
+  .mang:last-of-type{border-bottom:0}
+  .mang .dong{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .mang b{font-size:16px}
+  .mang .chon{font-size:12px;font-weight:700;color:#082A43;background:var(--cam2);border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+  .diem{min-width:64px;text-align:right;font-weight:800;color:var(--cam2);font-size:18px}
+  .diem.chua{color:var(--mo);font-weight:600;font-size:13px}
+  .moc{display:flex;justify-content:space-between;font-size:12px;color:var(--mo);margin-top:2px}
+  input[type=range]{width:100%;height:34px;background:transparent;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:rgba(255,255,255,.2)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.2)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#6E8699;border:3px solid #F5F1E8}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#6E8699;border:3px solid #F5F1E8}
+  input[type=range].da::-webkit-slider-thumb{background:var(--cam)}
+  input[type=range].da::-moz-range-thumb{background:var(--cam)}
+  input[type=range].da::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--cam),var(--cam2))}
+  input[type=range].da::-moz-range-track{background:linear-gradient(90deg,var(--cam),var(--cam2))}
+  .con-lai{position:static;margin:18px 0 0;padding:6px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .con-lai span{font-size:14px;color:var(--mo)}
+  /* kết quả */
+  .the{background:rgba(6,34,58,.62);border:1px solid var(--vien);border-radius:18px;padding:20px;margin-top:16px}
+  .the h3{font-family:"Be Vietnam Pro",sans-serif;font-style:italic;font-weight:500;font-size:24px;color:var(--cam2);margin-bottom:6px}
+  .the p{font-size:17px;margin-top:8px}
+  .viec{margin-top:12px;padding:12px 14px;border-left:3px solid var(--cam);background:rgba(244,123,32,.09);border-radius:0 12px 12px 0;font-size:16px}
+  .viec b{color:var(--cam2)}
+  .radar{display:block;width:100%;max-width:420px;margin:6px auto 0}
+  details{margin-top:16px;border:1px solid var(--vien);border-radius:14px;padding:4px 16px;background:rgba(6,34,58,.55)}
+  summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:16px;color:var(--cam2)}
+  .dong8{padding:10px 0;border-top:1px solid var(--vien);font-size:15px}
+  .dong8 b{color:var(--chu)}
+  .dong8 span{color:var(--mo)}
+  .bao{font-size:14px;color:var(--mo);margin-top:20px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#F5F1E8;color:#082A43;padding:12px 20px;border-radius:99px;font-weight:700;font-size:15px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.hien{opacity:1}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+
+<header>
+  <div class="thuonghieu">
+    <div class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F47B20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 2 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/></svg>
+    </div>
+    <div>
+      <div class="ten">Dũng Gieo Hạt</div>
+      <div class="phu">Bản Đồ Hạnh Phúc · Zalo 0903 61 65 69</div>
+    </div>
+  </div>
+  <div class="tiendo"><span id="buoc">1/3</span><div class="thanh"><i id="thanh"></i></div></div>
+</header>
+
+<main>
+  <!-- MÀN 1 -->
+  <section id="man1">
+    <h1 class="to">QUÀ TẶNG</h1>
+    <p class="kinh">“Hiểu được người là khôn ngoan,<br>hiểu được chính mình là giác ngộ.”</p>
+    <hr>
+    <div><span class="so">01</span><span class="nhan">Bạn là ai</span></div>
+    <h2>Bản Đồ Hạnh Phúc:<br><em>Khám phá bản thân</em></h2>
+    <p class="dan">Chỉ <b>ba bước, khoảng 3 đến 5 phút</b>. Không có câu trả lời đúng hay sai, bạn chọn theo cảm nhận thật nhất của mình.</p>
+    <div class="khung">
+      <label class="truong" for="ten">Họ và tên của bạn</label>
+      <input type="text" id="ten" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa">
+      <p class="luu-y" style="margin-top:6px">Bạn ghi <b>đúng họ tên trên giấy khai sinh, có dấu</b> thì phần thần số học mới đúng nhé.</p>
+      <label class="truong" for="ng">Ngày sinh của bạn <small>(dương lịch, theo thứ tự ngày, tháng, năm)</small></label>
+      <div class="ngay3">
+        <div><span>Ngày</span><select id="ng" autocomplete="bday-day" aria-label="Ngày sinh"><option value="">Chọn</option></select></div>
+        <div><span>Tháng</span><select id="th" autocomplete="bday-month" aria-label="Tháng sinh"><option value="">Chọn</option></select></div>
+        <div><span>Năm</span><select id="nm" autocomplete="bday-year" aria-label="Năm sinh"><option value="">Chọn</option></select></div>
+      </div>
+      <script>(function(){function f(id,a,b,s,p){var e=document.getElementById(id),h=e.innerHTML,i;if(s>0){for(i=a;i<=b;i++)h+='<option value="'+i+'">'+(p||"")+i+'</option>';}else{for(i=a;i>=b;i--)h+='<option value="'+i+'">'+i+'</option>';}e.innerHTML=h;}f("ng",1,31,1);f("th",1,12,1);f("nm",new Date().getFullYear(),1920,-1);})();</script>
+      <label class="truong" for="gio">Giờ sinh của bạn</label>
+      <select id="gio">
+        <option value="">Chọn giờ sinh</option>
+        <option value="Tý">Giờ Tý (23h đến 1h)</option>
+        <option value="Sửu">Giờ Sửu (1h đến 3h)</option>
+        <option value="Dần">Giờ Dần (3h đến 5h)</option>
+        <option value="Mão">Giờ Mão (5h đến 7h)</option>
+        <option value="Thìn">Giờ Thìn (7h đến 9h)</option>
+        <option value="Tỵ">Giờ Tỵ (9h đến 11h)</option>
+        <option value="Ngọ">Giờ Ngọ (11h đến 13h)</option>
+        <option value="Mùi">Giờ Mùi (13h đến 15h)</option>
+        <option value="Thân">Giờ Thân (15h đến 17h)</option>
+        <option value="Dậu">Giờ Dậu (17h đến 19h)</option>
+        <option value="Tuất">Giờ Tuất (19h đến 21h)</option>
+        <option value="Hợi">Giờ Hợi (21h đến 23h)</option>
+        <option value="khong-ro">Tôi không nhớ giờ sinh</option>
+      </select>
+      <p class="luu-y" style="margin-top:6px">Có giờ sinh thì Dũng xem tử vi chính xác hơn. Không nhớ cũng không sao, bạn chọn "Tôi không nhớ giờ sinh".</p>
+      <div class="loi" id="loi1" role="alert"></div>
+      <div class="hang"><button class="nut" id="tiep1" type="button">Tiếp tục</button></div>
+      <p class="luu-y">Thông tin của bạn chỉ được xử lý ngay trên máy bạn để dựng bản đồ. Trang này không lưu và không gửi đi đâu. Chỉ khi bạn bấm sao chép và gửi Dũng thì Dũng mới nhận được.</p>
+    </div>
+  </section>
+
+  <!-- MÀN 2 -->
+  <section id="man2" hidden>
+    <div><span class="so">02</span><span class="nhan">Bánh xe cuộc đời</span></div>
+    <h2>Bánh xe của bạn <em>lúc này</em></h2>
+    <p class="dan">Mỗi lần Dũng hỏi <b>một mảng</b>. Bạn cho <b>một con số từ 1 đến 10</b>: số <b>1</b> là đang vơi nhiều, số <b>10</b> là đang đầy. Bạn gõ số vào ô, hoặc bấm nút số bên dưới. Chọn nhanh, đừng nghĩ lâu.</p>
+    <div class="khung" id="mangmot"></div>
+    <div class="con-lai">
+      <span id="conlai">Mảng 1 trên 8</span>
+      <span style="display:flex;gap:10px">
+        <button class="nut vien" id="lui2" type="button">Quay lại</button>
+        <button class="nut" id="tiep2" type="button" disabled>Tiếp</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- MÀN 3 -->
+  <section id="man3" hidden>
+    <div><span class="so">03</span><span class="nhan">Bản đồ của bạn</span></div>
+    <h2 id="tieude3">Bảng kết quả sơ khởi</h2>
+    <p class="dan">Đây là <b>kết quả sơ khởi</b>. Dũng sẽ phân tích sâu hơn riêng cho bạn, bạn xem bước cuối trang nhé.</p>
+
+    <div class="the">
+      <h3>Tử vi sơ khởi</h3>
+      <p id="conngu"></p>
+      <p id="diemsang"></p>
+      <p id="loinhan"></p>
+      <p class="luu-y" id="ghichu-tet" hidden>Nếu bạn sinh trước Tết âm lịch, con giáp của bạn có thể là năm trước đó.</p>
+    </div>
+
+    <div class="the">
+      <h3>Thần số học sơ khởi</h3>
+      <p id="sochudao"></p>
+      <div id="sotheoten"></div>
+    </div>
+
+    <div class="the">
+      <h3>Bánh xe 8 mảng</h3>
+      <svg class="radar" id="radar" viewBox="-60 0 520 400" role="img" aria-label="Biểu đồ tám mảng cuộc sống"></svg>
+    </div>
+
+    <div class="the">
+      <h3>Hai mảng cần được chăm trước</h3>
+      <div id="haimang"></div>
+    </div>
+
+    <details>
+      <summary>Xem chi tiết 8 mảng và việc nhỏ cho từng mảng</summary>
+      <div id="chitiet"></div>
+    </details>
+
+    <p class="bao">Đây là chia sẻ để bạn nhìn lại mình và chiêm nghiệm, không thay thế lời khuyên của bác sĩ hay chuyên gia. Tử vi và thần số học ở đây chỉ để gợi mở, theo quan niệm dân gian.</p>
+
+    <div class="the">
+      <h3>Bước tiếp theo</h3>
+      <p>Để Dũng <b>phân tích sâu hơn</b> tử vi và thần số học, từ đó gợi ý những cách giúp bạn thay đổi tốt hơn, bạn làm 2 việc:</p>
+      <p><b>1.</b> Bấm nút <b>“Sao chép kết quả để gửi Dũng”</b> bên dưới.<br><b>2.</b> Mở Zalo của <b>Dũng Gieo Hạt, số <span id="sdt-text">0903 61 65 69</span></b>, dán vào khung tin nhắn rồi gửi.</p>
+      <div class="hang">
+        <button class="nut" id="nutchep" type="button">Sao chép kết quả để gửi Dũng</button>
+        <a class="nut vien" id="nutzalo" href="https://zalo.me/0903616569" target="_blank" rel="noopener">Mở Zalo Dũng: 0903 61 65 69</a>
+      </div>
+      <p class="luu-y" id="huongdan-chep"></p>
+    </div>
+
+    <div class="hang"><button class="nut vien" id="lamlai" type="button">Làm lại từ đầu</button></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SDT = "0903 61 65 69";
+  var CG = [{"ten":"Tý","diem":"Nhanh nhạy, khéo léo, biết nhìn xa trước khi bước.","loi":"Cuối năm là lúc Tý chậm lại một nhịp. Những điều bạn khéo xoay xở suốt năm đáng được ghi nhận. Năm mới sẽ nhẹ hơn nếu bạn chọn bớt lo xa một việc.","hat":["Viết ra 3 điều mình đã làm tốt trong năm","Nói lời cảm ơn với một người đã giúp mình","Bỏ bớt một nỗi lo xa không cần thiết"],"hop":"Thìn, Thân","nhe":"Ngọ","cau":"Chậm một nhịp để đi xa hơn."},{"ten":"Sửu","diem":"Bền bỉ, chắc chắn, giữ lời hứa.","loi":"Sửu quen lặng lẽ làm. Cuối năm, hãy cho phép mình nghỉ ngơi và nhìn thấy công sức của chính mình, không cần ai chấm điểm.","hat":["Dành một buổi chiều chỉ để nghỉ ngơi","Kể cho gia đình nghe một việc mình tự hào","Học một điều nhỏ mới, 15 phút mỗi ngày"],"hop":"Tỵ, Dậu","nhe":"Mùi","cau":"Chắc từng bước là đã đang đi."},{"ten":"Dần","diem":"Mạnh mẽ, dám nghĩ dám làm, có khí chất dẫn dắt.","loi":"Dần giỏi tiến lên. Năm mới, thử thêm một việc ít quen hơn: lắng nghe trọn vẹn trước khi quyết định.","hat":["Nghe một người nói hết câu mà không ngắt lời","Giúp người mới một việc mình đang giỏi","Viết ra một mục tiêu nhỏ cho 90 ngày tới"],"hop":"Ngọ, Tuất","nhe":"Thân","cau":"Người mạnh nhất là người biết lắng nghe."},{"ten":"Mão","diem":"Hòa nhã, tinh tế, được lòng người.","loi":"Mão hay nghĩ cho người khác. Cuối năm, hãy dành một phần quan tâm ấy cho chính mình: điều bạn cần cũng quan trọng.","hat":["Nói “không” một lần khi mình thật sự chưa muốn","Gọi hỏi thăm một người lâu chưa gặp","Làm một việc chỉ vì mình thích"],"hop":"Mùi, Hợi","nhe":"Dậu","cau":"Tử tế với người, cũng tử tế với mình."},{"ten":"Thìn","diem":"Chí lớn, sáng tạo, nhiều năng lượng.","loi":"Thìn hay nghĩ lớn. Cuối năm, chọn một ý tưởng và biến nó thành một bước rất nhỏ, làm được ngay trong tuần này.","hat":["Chọn 1 ý tưởng và làm thử bước đầu tiên","Hoàn thành một việc còn dang dở","Chia sẻ một điều mình biết cho người đang cần"],"hop":"Tý, Thân","nhe":"Tuất","cau":"Ý tưởng lớn bắt đầu từ bước nhỏ."},{"ten":"Tỵ","diem":"Sâu sắc, tinh ý, thích suy ngẫm.","loi":"Tỵ hay giữ trong lòng. Năm mới, thử nói ra một điều mình nghĩ với người mình tin. Thường nhẹ hơn mình tưởng.","hat":["Nói với người thân một điều mình vẫn giữ trong lòng","Đọc hoặc nghe một điều mới mỗi tuần","Dọn gọn một góc nhà hoặc điện thoại"],"hop":"Sửu, Dậu","nhe":"Hợi","cau":"Nói ra là một cách để nhẹ đi."},{"ten":"Ngọ","diem":"Nhiệt huyết, phóng khoáng, yêu tự do.","loi":"Ngọ quen chạy nhanh. Cuối năm, thử đi chậm lại để thấy những người đã đồng hành cùng bạn.","hat":["Dành một bữa cơm trọn vẹn cho gia đình","Viết lời cảm ơn cho một người đã giúp mình","Đi bộ 20 phút không điện thoại"],"hop":"Dần, Tuất","nhe":"Tý","cau":"Chậm lại để thấy người đi cùng."},{"ten":"Mùi","diem":"Hiền hậu, giàu cảm xúc, sống bằng tình cảm.","loi":"Mùi sống bằng trái tim. Cuối năm, hãy đặt một ranh giới dịu dàng để trái tim ấy không bị mệt.","hat":["Dành thời gian cho một người mình quý","Viết nhật ký ngắn 3 dòng mỗi tối","Đặt một giới hạn nhỏ: nghỉ một việc không phải của mình"],"hop":"Mão, Hợi","nhe":"Sửu","cau":"Dịu dàng cũng cần có ranh giới."},{"ten":"Thân","diem":"Linh hoạt, thông minh, vui vẻ, nhiều cách.","loi":"Thân nhiều ý tưởng và nhiều việc. Năm mới, chọn ít việc hơn nhưng làm trọn từng việc.","hat":["Chọn 1 việc đang làm và làm tới nơi","Kể một câu chuyện vui cho người đang buồn","Học kỹ một kỹ năng mới trong 30 ngày"],"hop":"Tý, Thìn","nhe":"Dần","cau":"Ít việc hơn, trọn vẹn hơn."},{"ten":"Dậu","diem":"Chỉn chu, ngăn nắp, có trách nhiệm.","loi":"Dậu quen làm cho đúng. Cuối năm, cho phép mình “đủ tốt” và vui với những gì đã làm được.","hat":["Khen mình một điều đã làm đủ tốt","Sắp xếp lại một thứ giúp cả nhà dễ chịu hơn","Mời một người bạn cũ đi cà phê"],"hop":"Sửu, Tỵ","nhe":"Mão","cau":"Đủ tốt cũng là đẹp."},{"ten":"Tuất","diem":"Trung thành, thẳng thắn, đáng tin.","loi":"Tuất luôn ở bên người khác. Cuối năm, hãy nhận sự quan tâm một lần: cho phép ai đó giúp mình.","hat":["Nhờ một người giúp một việc nhỏ","Nhắn một người bạn thân rằng mình biết ơn họ","Dành 10 phút yên tĩnh mỗi ngày"],"hop":"Dần, Ngọ","nhe":"Thìn","cau":"Nhận giúp đỡ cũng là một cách tin nhau."},{"ten":"Hợi","diem":"Chân thành, rộng lượng, biết thưởng thức cuộc sống.","loi":"Hợi dễ cho đi. Năm mới, nhớ để lại một phần cho mình, vì hũ gạo có đầy thì mới có gì để sẻ chia.","hat":["Làm một việc tốt không cần ai biết","Dành một khoảng thời gian cho việc mình thích","Nấu hoặc làm một món cho người thân"],"hop":"Mão, Mùi","nhe":"Tỵ","cau":"Hũ gạo đầy thì mới có gì để sẻ chia."}];
+  var TB = {"hanhtxt":{"Kim":"quyết đoán, rõ ràng và trọng chữ tín","Mộc":"nhân hậu, ham học và luôn muốn lớn lên","Thủy":"linh hoạt, giàu trực giác và dễ thích nghi","Hỏa":"nhiệt tình, truyền cảm hứng và dám đi trước","Thổ":"vững vàng, đáng tin và biết chở che người khác"},"napam":[{"ten":"Hải Trung Kim","nghia":"Vàng trong biển","hanh":"Kim"},{"ten":"Lư Trung Hỏa","nghia":"Lửa trong lò","hanh":"Hỏa"},{"ten":"Đại Lâm Mộc","nghia":"Cây rừng lớn","hanh":"Mộc"},{"ten":"Lộ Bàng Thổ","nghia":"Đất ven đường","hanh":"Thổ"},{"ten":"Kiếm Phong Kim","nghia":"Vàng mũi kiếm","hanh":"Kim"},{"ten":"Sơn Đầu Hỏa","nghia":"Lửa đỉnh núi","hanh":"Hỏa"},{"ten":"Giản Hạ Thủy","nghia":"Nước dưới khe","hanh":"Thủy"},{"ten":"Thành Đầu Thổ","nghia":"Đất trên thành","hanh":"Thổ"},{"ten":"Bạch Lạp Kim","nghia":"Vàng chân đèn","hanh":"Kim"},{"ten":"Dương Liễu Mộc","nghia":"Cây dương liễu","hanh":"Mộc"},{"ten":"Tuyền Trung Thủy","nghia":"Nước trong suối","hanh":"Thủy"},{"ten":"Ốc Thượng Thổ","nghia":"Đất trên mái nhà","hanh":"Thổ"},{"ten":"Tích Lịch Hỏa","nghia":"Lửa sấm sét","hanh":"Hỏa"},{"ten":"Tùng Bách Mộc","nghia":"Cây tùng bách","hanh":"Mộc"},{"ten":"Trường Lưu Thủy","nghia":"Nước sông dài","hanh":"Thủy"},{"ten":"Sa Trung Kim","nghia":"Vàng trong cát","hanh":"Kim"},{"ten":"Sơn Hạ Hỏa","nghia":"Lửa chân núi","hanh":"Hỏa"},{"ten":"Bình Địa Mộc","nghia":"Cây đồng bằng","hanh":"Mộc"},{"ten":"Bích Thượng Thổ","nghia":"Đất trên tường","hanh":"Thổ"},{"ten":"Kim Bạch Kim","nghia":"Vàng dát","hanh":"Kim"},{"ten":"Phú Đăng Hỏa","nghia":"Lửa ngọn đèn","hanh":"Hỏa"},{"ten":"Thiên Hà Thủy","nghia":"Nước sông Ngân","hanh":"Thủy"},{"ten":"Đại Trạch Thổ","nghia":"Đất nền lớn","hanh":"Thổ"},{"ten":"Thoa Xuyến Kim","nghia":"Vàng trang sức","hanh":"Kim"},{"ten":"Tang Đố Mộc","nghia":"Gỗ dâu","hanh":"Mộc"},{"ten":"Đại Khê Thủy","nghia":"Nước suối lớn","hanh":"Thủy"},{"ten":"Sa Trung Thổ","nghia":"Đất trong cát","hanh":"Thổ"},{"ten":"Thiên Thượng Hỏa","nghia":"Lửa trên trời","hanh":"Hỏa"},{"ten":"Thạch Lựu Mộc","nghia":"Cây thạch lựu","hanh":"Mộc"},{"ten":"Đại Hải Thủy","nghia":"Nước biển lớn","hanh":"Thủy"}]};
+  var CAN = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
+  var CHI = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+  var SO = {
+    1:"người tiên phong, tự lập, thích tự mình bắt đầu", 2:"người kết nối, tinh tế, biết lắng nghe",
+    3:"người biểu đạt, vui vẻ, nhiều sáng tạo", 4:"người xây nền, kiên trì, ngăn nắp",
+    5:"người thích tự do, khám phá và đổi mới", 6:"người chăm lo, có trách nhiệm với gia đình",
+    7:"người tìm hiểu, trầm lắng, thích chiều sâu", 8:"người có tầm nhìn, mạnh về tổ chức và quản lý",
+    9:"người nhân ái, hay nghĩ cho cộng đồng", 11:"người nhạy cảm, giàu trực giác, hay truyền cảm hứng",
+    22:"người kiến tạo, biến ý tưởng lớn thành việc thật"
+  };
+var MANG = [
+    {k:"suc-khoe", ten:"Sức khỏe", ngan:"Sức khỏe", nhin:"Nhiều người cuối năm thấy năng lượng tụt vì ngủ muộn và ít vận động.", viec:"Đi ngủ đúng một giờ cố định và đi bộ 15 phút mỗi ngày."},
+    {k:"gia-dinh", ten:"Gia đình", ngan:"Gia đình", nhin:"Gần nhau chưa chắc đã gần lòng.", viec:"30 phút mỗi tối bên người thân, không điện thoại."},
+    {k:"tai-chinh-su-nghiep", ten:"Tài chính, sự nghiệp", ngan:"Tài chính,|sự nghiệp", nhin:"Cuối năm tiền đi nhanh mà khó biết đi đâu, và việc nhiều không có nghĩa là việc đúng.", viec:"Ghi mọi khoản chi trong 7 ngày, chưa cần cắt gì, và viết ra 1 việc làm bạn thấy có ý nghĩa nhất tuần này."},
+    {k:"so-thich", ten:"Sở thích", ngan:"Sở thích", nhin:"Có một điều mình thích làm là cách nạp lại năng lượng.", viec:"Dành 30 phút trong tuần làm đúng một việc bạn thích, không vì ai cả."},
+    {k:"quan-he", ten:"Các mối quan hệ", ngan:"Quan hệ", nhin:"Có người quý mà lâu rồi mình chưa hỏi thăm.", viec:"Nhắn một lời hỏi thăm chân thành cho 1 người."},
+    {k:"phat-trien", ten:"Phát triển bản thân", ngan:"Phát triển|bản thân", nhin:"Học không cần nhiều, cần đều.", viec:"15 phút mỗi ngày đọc hoặc nghe một điều mới, ghi 3 dòng."},
+    {k:"tinh-than", ten:"Tinh thần", ngan:"Tinh thần", nhin:"Tâm yên thì việc khác nhẹ đi.", viec:"Mỗi tối 5 phút thở chậm và ghi 3 điều biết ơn."},
+    {k:"dong-gop", ten:"Đóng góp xã hội", ngan:"Đóng góp", nhin:"Cho đi cũng là cách nạp lại.", viec:"Một việc giúp người khác thật nhỏ, không cần ai biết."}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var st = { buoc:1, m:0, ten:"", ngay:"", gio:"", diem:{} };
+  var daChon = [];
+  (function(){
+    try{
+      var p = new URLSearchParams(location.search || (location.hash||"").replace(/^#/,""));
+      ["m1","m2"].forEach(function(n){ var v=p.get(n); if(v && MANG.some(function(m){return m.k===v;})) daChon.push(v); });
+    }catch(e){}
+  })();
+
+  function luuTrang(){ try{ window.claude && window.claude.hot && window.claude.hot.snapshot(function(){ return st; }); }catch(e){} }
+  function toast(t){ var e=$("toast"); e.textContent=t; e.classList.add("hien"); clearTimeout(toast.h); toast.h=setTimeout(function(){e.classList.remove("hien");},3200); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  function hien(b){
+    st.buoc=b;
+    ["man1","man2","man3"].forEach(function(id,i){ $(id).hidden = (i+1)!==b; });
+    $("buoc").textContent = b+"/3";
+    $("thanh").style.width = (b*100/3)+"%";
+    window.scrollTo({top:0,behavior:"auto"});
+    luuTrang();
+  }
+
+  /* ---------- Màn 1 ---------- */
+  $("tiep1").onclick = function(){
+    var ten = ($("ten").value||"").replace(/\s+/g," ").trim();
+    var dn=parseInt($("ng").value,10), tn=parseInt($("th").value,10), nn=parseInt($("nm").value,10);
+    var d = (dn && tn && nn) ? new Date(nn,tn-1,dn) : null;
+    if(d && (d.getFullYear()!==nn || d.getMonth()!==tn-1 || d.getDate()!==dn)) d=null;
+    var v = d ? (nn+"-"+("0"+tn).slice(-2)+"-"+("0"+dn).slice(-2)) : "";
+    var gio = $("gio").value;
+    var loi = "";
+    if(ten.split(" ").length<2) loi = "Bạn ghi giúp Dũng đủ họ và tên (có dấu) nhé.";
+    else if(!dn || !tn || !nn) loi = "Bạn chọn giúp Dũng "+[dn?"":"ngày",tn?"":"tháng",nn?"":"năm"].filter(Boolean).join(", ")+" sinh nhé.";
+    else if(!d) loi = "Tháng "+tn+"/"+nn+" không có ngày "+dn+", bạn chọn lại ngày sinh giúp Dũng nhé.";
+    else if(d>new Date()) loi = "Ngày sinh này chưa tới, bạn chọn lại giúp Dũng nhé.";
+    else if(!gio) loi = "Bạn chọn giờ sinh, hoặc chọn \"Tôi không nhớ giờ sinh\" nhé.";
+    $("loi1").textContent = loi;
+    if(loi) return;
+    st.ten=ten; st.ngay=v; st.gio=gio;
+    hien(2);
+  };
+
+  ["ten","ng","th","nm","gio"].forEach(function(id){ $(id).addEventListener("input",function(){ $("loi1").textContent=""; }); });
+
+  /* ---------- Màn 2: từng mảng một, ô nhập số 1 đến 10 ---------- */
+var GOI = {
+    "suc-khoe":"Giấc ngủ, ăn uống, sức lực trong ngày của bạn lúc này.",
+    "gia-dinh":"Sự gần gũi, hòa thuận với người thân trong nhà.",
+    "tai-chinh-su-nghiep":"Chuyện tiền bạc và công việc: sự yên tâm, sự hài lòng hằng ngày.",
+    "so-thich":"Những việc bạn làm chỉ vì thích, để thư giãn và thấy vui.",
+    "quan-he":"Bạn bè, đồng nghiệp, những người bạn quý.",
+    "phat-trien":"Việc học thêm, rèn luyện và lớn lên của bản thân.",
+    "tinh-than":"Tâm trạng, sự bình yên và vững vàng trong lòng.",
+    "dong-gop":"Giúp đỡ người khác, làm điều có ích cho mọi người."
+  };
+  function veMang(){
+    var i = Math.min(Math.max(st.m||0,0),7), m = MANG[i], dd = st.diem[m.k]||"";
+    var chon = daChon.indexOf(m.k)>-1 ? '<span class="chon">bạn đã chọn mảng này</span>' : "";
+    var cham=""; for(var j=0;j<8;j++) cham+='<i class="'+(j<i?"xong":(j===i?"nay":""))+'"></i>';
+    var nut=""; for(var n=1;n<=10;n++) nut+='<button type="button" data-v="'+n+'" class="'+(dd===n?"on":"")+'">'+n+'</button>';
+    $("mangmot").innerHTML =
+      '<div class="cham" aria-hidden="true">'+cham+'</div>'
+      +'<div class="mot-goi">Mảng '+(i+1)+' trên 8</div>'
+      +'<div class="mot-ten">'+m.ten+chon+'</div>'
+      +'<div class="mot-goi">'+GOI[m.k]+'</div>'
+      +'<div class="mot-so"><input class="so-diem" type="number" inputmode="numeric" min="1" max="10" step="1" id="n-mot" value="'+dd+'" placeholder="?" aria-label="Điểm '+m.ten+' từ 1 đến 10"><small>từ 1 (đang vơi) đến 10 (đang đầy)</small></div>'
+      +'<div class="nut-so lon">'+nut+'</div>';
+    var inp=$("n-mot");
+    inp.addEventListener("input",function(){
+      var v=parseInt(inp.value,10);
+      if(v>=1 && v<=10) st.diem[m.k]=v; else delete st.diem[m.k];
+      document.querySelectorAll('#mangmot .nut-so button').forEach(function(b){ b.classList.toggle("on", st.diem[m.k]===+b.dataset.v); });
+      capNhat2();
+    });
+    document.querySelectorAll('#mangmot .nut-so button').forEach(function(b){
+      b.onclick=function(){ var v=+b.dataset.v; st.diem[m.k]=v; inp.value=v; document.querySelectorAll('#mangmot .nut-so button').forEach(function(x){ x.classList.toggle("on", x===b); }); capNhat2(); };
+    });
+    capNhat2();
+  }
+  function capNhat2(){
+    var i=st.m||0, co=!!st.diem[MANG[i].k];
+    $("conlai").textContent = "Mảng "+(i+1)+" trên 8";
+    $("tiep2").textContent = i<7 ? "Tiếp" : "Xem bản đồ của tôi";
+    $("tiep2").disabled = !co;
+    luuTrang();
+  }
+  $("lui2").onclick = function(){ if((st.m||0)>0){ st.m--; veMang(); window.scrollTo({top:0}); } else hien(1); };
+  $("tiep2").onclick = function(){
+    if(!st.diem[MANG[st.m||0].k]) return;
+    if((st.m||0)<7){ st.m=(st.m||0)+1; veMang(); window.scrollTo({top:0}); }
+    else { ketQua(); hien(3); }
+  };
+
+  /* ---------- Thần số học ---------- */
+  function tong(n){ var s=0; String(n).split("").forEach(function(c){s+=+c;}); return s; }
+  function giam(n){ while(n>9 && n!==11 && n!==22) n = tong(n); return n; }
+  function soDuongDoi(y,m,d){ return giam(tong(d)+tong(m)+tong(y)); }
+  var BANG = {A:1,J:1,S:1,B:2,K:2,T:2,C:3,L:3,U:3,D:4,M:4,V:4,E:5,N:5,W:5,F:6,O:6,X:6,G:7,P:7,Y:7,H:8,Q:8,Z:8,I:9,R:9};
+  function chuSach(ten){
+    return ten.replace(/đ/g,"d").replace(/Đ/g,"D").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+  }
+  function soTheoTen(ten){
+    var s=chuSach(ten), tc=0, tm=0, tn=0;
+    s.split("").forEach(function(c){ var v=BANG[c]||0; tc+=v; if("AEIOUY".indexOf(c)>-1) tm+=v; else tn+=v; });
+    return { bieuDat:giam(tc), linhHon:giam(tm), nhanCach:giam(tn) };
+  }
+  function motSo(n){ return SO[n]||""; }
+
+  /* ---------- Màn 3 ---------- */
+  function radar(){
+    var cx=200, cy=200, R=115, n=MANG.length, h="";
+    [0.25,0.5,0.75,1].forEach(function(t){
+      var pts=[]; for(var i=0;i<n;i++){ var a=-Math.PI/2+i*2*Math.PI/n; pts.push((cx+R*t*Math.cos(a)).toFixed(1)+","+(cy+R*t*Math.sin(a)).toFixed(1)); }
+      h+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>';
+    });
+    var kq=[];
+    for(var i=0;i<n;i++){
+      var a=-Math.PI/2+i*2*Math.PI/n, v=st.diem[MANG[i].k]/10;
+      h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a)).toFixed(1)+'" y2="'+(cy+R*Math.sin(a)).toFixed(1)+'" stroke="rgba(255,255,255,.14)"/>';
+      kq.push((cx+R*v*Math.cos(a)).toFixed(1)+","+(cy+R*v*Math.sin(a)).toFixed(1));
+    }
+    h+='<polygon points="'+kq.join(" ")+'" fill="rgba(244,123,32,.38)" stroke="#FFA765" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    h+='<polyline points="'+kq.join(" ")+' '+kq[0]+'" fill="none" stroke="#FFA765" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    for(i=0;i<n;i++){
+      a=-Math.PI/2+i*2*Math.PI/n; v=st.diem[MANG[i].k]/10;
+      h+='<circle cx="'+(cx+R*v*Math.cos(a)).toFixed(1)+'" cy="'+(cy+R*v*Math.sin(a)).toFixed(1)+'" r="4.5" fill="#F47B20"/>';
+      var lx=cx+(R+30)*Math.cos(a), ly=cy+(R+30)*Math.sin(a);
+      var an = Math.abs(Math.cos(a))<0.2 ? "middle" : (Math.cos(a)>0 ? "start":"end");
+      var parts = MANG[i].ngan.split("|");
+      h+='<text x="'+lx.toFixed(1)+'" y="'+(ly+4-(parts.length-1)*9).toFixed(1)+'" text-anchor="'+an+'" fill="#F5F1E8" font-size="19" font-weight="600" font-family="Be Vietnam Pro,sans-serif">'+parts.map(function(t,j){ return '<tspan x="'+lx.toFixed(1)+'" dy="'+(j?20:0)+'">'+t+(j===parts.length-1?' '+st.diem[MANG[i].k]:'')+'</tspan>'; }).join('')+'</text>';
+    }
+    $("radar").innerHTML=h;
+  }
+
+  function ketQua(){
+    var p=st.ngay.split("-"), y=+p[0], m=+p[1], d=+p[2];
+    var idx=((y-4)%60+60)%60;
+    var can=CAN[idx%10], chi=CHI[idx%12];
+    var np=TB.napam[Math.floor(idx/2)];
+    var cg=CG.filter(function(x){return x.ten===chi;})[0];
+    var ten=st.ten, ho=ten.split(" ").slice(-1)[0];
+    var gioTxt = (st.gio && st.gio!=="khong-ro") ? ("giờ "+st.gio) : "chưa rõ giờ sinh";
+
+    $("tieude3").innerHTML = "Bảng kết quả sơ khởi của <em>"+esc(ho)+"</em>";
+    $("conngu").innerHTML = "<b>"+esc(ten)+"</b>, sinh ngày "+p[2]+"/"+p[1]+"/"+p[0]+", "+gioTxt+".<br>Tuổi <b>"+can+" "+chi+"</b>, mệnh <b>"+np.ten+"</b> ("+np.nghia+", hành "+np.hanh+"). Theo quan niệm dân gian, người hành "+np.hanh+" thường "+TB.hanhtxt[np.hanh]+".";
+    $("diemsang").innerHTML = cg ? "<b>Điểm sáng của tuổi "+chi+":</b> "+esc(cg.diem) : "";
+    $("loinhan").innerHTML = cg ? "<b>Lời nhắn:</b> "+esc(cg.loi)+" Bạn thấy có đúng không?" : "";
+    $("ghichu-tet").hidden = !(m<=2);
+
+    var sn=soTheoTen(ten), dd=soDuongDoi(y,m,d);
+    $("sochudao").innerHTML = "Theo thần số học, <b>số đường đời</b> (tính từ ngày sinh) của bạn là <b>"+dd+"</b>: "+motSo(dd)+".";
+    var dong = [
+      ["Số biểu đạt", sn.bieuDat, "cách bạn thể hiện tài năng ra bên ngoài"],
+      ["Số linh hồn", sn.linhHon, "điều bạn thật sự mong muốn trong lòng"],
+      ["Số nhân cách", sn.nhanCach, "hình ảnh người khác thường thấy ở bạn"]
+    ];
+    $("sotheoten").innerHTML = dong.map(function(r){ return '<div class="so-ten"><b class="n">'+r[1]+'</b><div><b>'+r[0]+'</b> (tính từ tên): '+r[2]+'. '+motSo(r[1]).replace(/^./,function(c){return c.toUpperCase();})+'.</div></div>'; }).join("")
+      + '<p class="luu-y">Ba số này tính từ họ tên bạn đã ghi: "'+esc(ten)+'". Nếu họ tên chưa đúng giấy khai sinh, bạn bấm "Làm lại từ đầu" ở cuối trang để ghi lại.</p>';
+
+    radar();
+    var xep = MANG.map(function(x,i){ return {m:x,i:i,d:st.diem[x.k]}; })
+      .sort(function(a,b){ if(a.d!==b.d) return a.d-b.d; var ca=daChon.indexOf(a.m.k)>-1?0:1, cb=daChon.indexOf(b.m.k)>-1?0:1; return ca-cb || a.i-b.i; });
+    var thap = xep.slice(0,2), h="";
+    thap.forEach(function(t){ h += '<p><b>'+t.m.ten+'</b> ('+t.d+'/10). '+t.m.nhin+'</p><div class="viec"><b>Việc nhỏ trong 7 ngày:</b> '+t.m.viec+'</div>'; });
+    $("haimang").innerHTML=h;
+    var c="";
+    MANG.forEach(function(x){ c+='<div class="dong8"><b>'+x.ten+' · '+st.diem[x.k]+'/10</b><br><span>'+x.nhin+'</span><br>Việc nhỏ: '+x.viec+'</div>'; });
+    $("chitiet").innerHTML=c;
+
+    window.__vanban =
+      "Chào Dũng, mình gửi kết quả Bản Đồ Hạnh Phúc.\n"
+      + "Họ tên: "+ten+"\n"
+      + "Ngày sinh (dương lịch): "+p[2]+"/"+p[1]+"/"+p[0]+"\n"
+      + "Giờ sinh: "+((st.gio && st.gio!=="khong-ro") ? st.gio : "không nhớ")+"\n"
+      + "Tuổi "+can+" "+chi+", mệnh "+np.ten+"\n"
+      + "Số đường đời "+dd+", biểu đạt "+sn.bieuDat+", linh hồn "+sn.linhHon+", nhân cách "+sn.nhanCach+"\n"
+      + "Điểm 8 mảng: "+MANG.map(function(x){return x.ten+" "+st.diem[x.k];}).join(", ")+"\n"
+      + "Hai mảng thấp nhất: "+thap.map(function(t){return t.m.ten;}).join(", ")+"\n"
+      + "Mình nhờ Dũng phân tích sâu hơn giúp.";
+    $("huongdan-chep").textContent = "Dũng Gieo Hạt, Zalo "+SDT+". Dũng chỉ nhận được khi bạn dán và gửi.";
+  }
+
+  $("nutchep").onclick = function(){
+    var t = window.__vanban || "";
+    var ok = function(){ toast("Đã sao chép. Bạn mở Zalo Dũng, dán vào khung tin nhắn rồi gửi nhé."); };
+    var thua = function(){
+      var ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy") ? ok() : toast("Không sao chép được, bạn bôi đen và chép tay giúp Dũng."); }catch(e){ toast("Không sao chép được, bạn bôi đen và chép tay giúp Dũng."); }
+      document.body.removeChild(ta);
+    };
+    try{ navigator.clipboard.writeText(t).then(ok, thua); }catch(e){ thua(); }
+  };
+  $("lamlai").onclick = function(){ st={buoc:1,m:0,ten:"",ngay:"",gio:"",diem:{}}; $("ten").value=""; setNgay(""); $("gio").value=""; veMang(); hien(1); };
+
+  function setNgay(s){ var p=(s||"").split("-"); $("nm").value=p[0]||""; $("th").value=p[1]?String(+p[1]):""; $("ng").value=p[2]?String(+p[2]):""; }
+  function dayDu(){ return st.ten && st.ngay && st.gio && MANG.every(function(m){return st.diem[m.k];}); }
+  function khoiDong(d){
+    if(d && d.buoc){ st=d; $("ten").value=st.ten||""; setNgay(st.ngay); $("gio").value=st.gio||""; }
+    veMang();
+    if(st.buoc===3 && dayDu()) ketQua();
+    hien(st.buoc===3 && !dayDu() ? 2 : (st.buoc||1));
+  }
+  var hot = window.claude && window.claude.hot;
+  if(hot && hot.ready) hot.ready(khoiDong); else khoiDong((hot && hot.data) || null);
+})();
+</script>
+</body>
+</html>
