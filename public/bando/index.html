@@ -71,6 +71,11 @@
   .nut{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:17px;
     border:0;border-radius:99px;padding:15px 28px;cursor:pointer;color:#082A43;background:linear-gradient(90deg,var(--cam),var(--cam2));
     text-decoration:none;min-height:50px}
+  /* tránh rớt một chữ lẻ xuống dòng cuối */
+  p{text-wrap:pretty}
+  .nut{text-align:center;text-wrap:balance}
+  .lien{white-space:nowrap}
+  .cum{display:inline-block}
   .nut:disabled{opacity:.4;cursor:not-allowed}
   .nut.vien{background:transparent;color:var(--chu);border:1px solid var(--cam2)}
   .hang{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
@@ -232,10 +237,13 @@
     <div class="the">
       <h3>Bước tiếp theo</h3>
       <p>Để Dũng <b>phân tích sâu hơn</b> tử vi và thần số học, từ đó gợi ý những cách giúp bạn thay đổi tốt hơn, bạn làm 2 việc:</p>
-      <p><b>1.</b> Bấm nút <b>“Sao chép kết quả để gửi Dũng”</b> bên dưới.<br><b>2.</b> Mở Zalo của <b>Dũng Gieo Hạt, số <span id="sdt-text">0903 61 65 69</span></b>, dán vào khung tin nhắn rồi gửi.</p>
-      <div class="hang">
-        <button class="nut" id="nutchep" type="button">Sao chép kết quả để gửi Dũng</button>
-        <a class="nut vien" id="nutzalo" href="https://zalo.me/0903616569" target="_blank" rel="noopener">Mở Zalo Dũng: 0903 61 65 69</a>
+      <p><b>1. Nhấn vào đây</b> để sao chép <span class="cum">và sau đó gửi qua Zalo Dũng:</span></p>
+      <div class="hang" style="margin-top:10px">
+        <button class="nut" id="nutchep" type="button"><span><span class="lien">Sao chép kết quả</span> <span class="lien">để gửi Dũng</span></span></button>
+      </div>
+      <p style="margin-top:20px"><b>2.</b> Mở Zalo của <b>Dũng Gieo Hạt, <span class="lien">số <span id="sdt-text">0903 61 65 69</span></span></b>, <span class="cum">dán vào khung tin nhắn rồi gửi.</span></p>
+      <div class="hang" style="margin-top:10px">
+        <a class="nut vien" id="nutzalo" href="https://zalo.me/0903616569" target="_blank" rel="noopener"><span><span class="lien">Mở Zalo Dũng:</span> <span class="lien">0903 61 65 69</span></span></a>
       </div>
       <p class="luu-y" id="huongdan-chep"></p>
     </div>
@@ -452,7 +460,7 @@ var GOI = {
       + "Điểm 8 mảng: "+MANG.map(function(x){return x.ten+" "+st.diem[x.k];}).join(", ")+"\n"
       + "Hai mảng thấp nhất: "+thap.map(function(t){return t.m.ten;}).join(", ")+"\n"
       + "Mình nhờ Dũng phân tích sâu hơn giúp.";
-    $("huongdan-chep").textContent = "Dũng Gieo Hạt, Zalo "+SDT+". Dũng chỉ nhận được khi bạn dán và gửi.";
+    $("huongdan-chep").textContent = "Dũng Gieo Hạt, Zalo "+SDT.replace(/ /g,"\u00a0")+". Dũng chỉ nhận được khi bạn dán và gửi.";
   }
 
   $("nutchep").onclick = function(){
